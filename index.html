@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Frenzy Web</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --nero:#0c0c0e; --carbone:#141418; --grafite:#1e1e24; --bordo:#2a2a32;
+  --oro:#c9973b; --oro-ch:#e8b96a; --oro-tr:rgba(201,151,59,0.12);
+  --bianco:#f5f3ee; --grigio:#8a8590; --grigio-ch:#b8b4bf; --testo:#e8e4de;
+  --radius:8px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--nero);color:var(--testo);font-family:'DM Sans',sans-serif;font-weight:300;line-height:1.7;overflow-x:hidden}
+.container{max-width:1080px;margin:0 auto;padding:0 32px}
+
+/* TAGS */
+.tag{display:inline-block;border:1px solid var(--bordo);color:var(--grigio-ch);font-size:.72rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:20px;background:var(--grafite)}
+.tag.gold-tag{border-color:rgba(201,151,59,.4);color:var(--oro-ch);background:var(--oro-tr)}
+
+/* BUTTONS */
+.btn-oro{background:var(--oro);color:var(--nero);padding:13px 28px;border-radius:4px;font-weight:600;font-size:.88rem;letter-spacing:.04em;text-decoration:none;transition:.2s;display:inline-block;border:none;cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-oro:hover{background:var(--oro-ch);transform:translateY(-2px)}
+.btn-out{background:transparent;color:var(--testo);padding:13px 28px;border-radius:4px;font-weight:500;font-size:.88rem;letter-spacing:.04em;text-decoration:none;border:1px solid var(--bordo);transition:.2s;display:inline-block;cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-out:hover{border-color:var(--grigio);transform:translateY(-2px)}
+
+/* NAVBAR */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;padding:16px 32px;display:flex;align-items:center;justify-content:space-between;background:rgba(12,12,14,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--bordo)}
+.nav-logo{font-family:'Cormorant Garamond',serif;font-size:1.3rem;font-weight:600;color:var(--bianco);cursor:pointer}
+.nav-logo span{color:var(--oro)}
+.nav-links{display:flex;gap:4px;list-style:none;align-items:center}
+.nav-links button{color:var(--grigio);font-size:.78rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;background:none;border:none;cursor:pointer;padding:8px 14px;border-radius:4px;transition:.2s;font-family:'DM Sans',sans-serif}
+.nav-links button:hover{color:var(--oro)}
+.nav-links button.nav-active{color:var(--oro)}
+.nav-cta-btn{border:1px solid var(--oro) !important;border-radius:4px}
+.nav-cta-btn:hover{background:var(--oro) !important;color:var(--nero) !important}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none}
+.hamburger span{width:22px;height:1.5px;background:var(--testo);display:block}
+
+/* PAGINE */
+@keyframes pageIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:.6}50%{opacity:1}}
+.page{display:none;min-height:100vh;padding-top:64px}
+.page.active{display:block;animation:pageIn .4s ease both}
+
+/* SEZIONE HELPERS */
+.section-eyebrow{font-size:.72rem;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--oro);margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.section-eyebrow::before{content:'';width:24px;height:1px;background:var(--oro)}
+.section-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,4vw,3rem);font-weight:300;color:var(--bianco);line-height:1.15}
+.section-title em{font-style:italic;color:var(--oro)}
+.section-line{width:60px;height:1px;background:var(--oro);margin-top:20px}
+.section-header{margin-bottom:52px}
+
+/* BREADCRUMB */
+.breadcrumb{display:flex;align-items:center;gap:8px;padding:20px 0 0;font-size:.75rem;color:var(--grigio);font-weight:500;letter-spacing:.04em}
+.breadcrumb button{background:none;border:none;color:var(--oro);cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.75rem;font-weight:500;padding:0;transition:.2s}
+.breadcrumb button:hover{color:var(--oro-ch)}
+.breadcrumb span{color:var(--bordo)}
+
+/* FOOTER PAGINA */
+.page-footer{background:var(--nero);border-top:1px solid var(--bordo);padding:24px 0;text-align:center}
+.page-footer p{font-size:.78rem;color:var(--grigio)}
+.page-footer strong{color:var(--oro)}
+
+/* ── HOME ── */
+.hero-wrap{min-height:calc(100vh - 64px);display:flex;align-items:center;padding:60px 0 40px;position:relative;overflow:hidden}
+.hero-wrap::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 80% 20%,rgba(201,151,59,.08) 0%,transparent 50%),radial-gradient(ellipse at 10% 80%,rgba(201,151,59,.05) 0%,transparent 50%);pointer-events:none}
+.hero-wrap::after{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,rgba(201,151,59,.15) 1px,transparent 1px);background-size:40px 40px;mask-image:radial-gradient(ellipse at center,black 20%,transparent 70%);pointer-events:none}
+.hero-inner{position:relative;z-index:1;display:grid;grid-template-columns:1fr 300px;gap:72px;align-items:center}
+.hero-sup{font-size:.74rem;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--oro);margin-bottom:18px;display:flex;align-items:center;gap:12px}
+.hero-sup::before{content:'';width:32px;height:1px;background:var(--oro)}
+.hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2.8rem,6vw,4.8rem);font-weight:300;line-height:1.08;color:var(--bianco);letter-spacing:-.02em;margin-bottom:8px}
+.hero h1 strong{font-weight:700;display:block}
+.hero h1 em{font-style:italic;color:var(--oro)}
+.hero-ruolo{font-family:'Cormorant Garamond',serif;font-size:1.25rem;font-weight:400;color:var(--grigio-ch);margin-bottom:22px;font-style:italic}
+.hero-desc{font-size:.94rem;color:var(--grigio);max-width:480px;line-height:1.8;margin-bottom:28px}
+.hero-tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:32px}
+.hero-btns{display:flex;gap:12px;flex-wrap:wrap}
+.avatar-frame{width:240px;height:320px;background:var(--grafite);border:1px solid var(--bordo);border-radius:var(--radius);position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;margin:0 auto}
+.avatar-frame::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--oro-tr) 0%,transparent 60%)}
+.avatar-initials{font-family:'Cormorant Garamond',serif;font-size:4.5rem;font-weight:300;color:var(--oro);opacity:.6;position:relative;z-index:1}
+.avatar-badge{position:absolute;bottom:-1px;left:-1px;right:-1px;background:var(--carbone);border-top:1px solid var(--bordo);padding:11px;text-align:center}
+.avatar-badge span{font-size:.68rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--grigio)}
+.avatar-deco{position:absolute;top:14px;right:14px;width:8px;height:8px;border-radius:50%;background:var(--oro);animation:pulse 2s ease infinite}
+.hero-stats{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--bordo);border-bottom:1px solid var(--bordo);margin-top:48px}
+.stat-item{padding:24px 0;border-right:1px solid var(--bordo);text-align:center}
+.stat-item:last-child{border-right:none}
+.stat-num{font-family:'Cormorant Garamond',serif;font-size:2.1rem;font-weight:600;color:var(--oro);line-height:1;margin-bottom:5px}
+.stat-label{font-size:.71rem;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--grigio)}
+.home-sections{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:48px}
+.home-sec-card{background:var(--grafite);padding:26px 20px;cursor:pointer;transition:.25s;border:1px solid transparent;text-align:left}
+.home-sec-card:hover{background:var(--carbone);border-color:var(--bordo)}
+.home-sec-card:hover .sec-arrow{color:var(--oro)}
+.sec-icon{font-size:1.5rem;margin-bottom:10px;display:block}
+.sec-title{font-family:'Cormorant Garamond',serif;font-size:1.05rem;font-weight:600;color:var(--bianco);margin-bottom:5px}
+.sec-desc{font-size:.78rem;color:var(--grigio);line-height:1.5}
+.sec-arrow{display:block;margin-top:12px;font-size:.78rem;color:var(--grigio);transition:.2s;font-weight:500}
+
+/* ── CHI SONO ── */
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:start}
+.about-text p{font-size:.95rem;color:var(--grigio-ch);line-height:1.9;margin-bottom:18px;font-weight:300}
+.about-highlight{border-left:2px solid var(--oro);padding-left:20px;margin:26px 0;font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-style:italic;color:var(--bianco);line-height:1.6}
+.detail-row{display:flex;justify-content:space-between;align-items:center;padding:15px 0;border-bottom:1px solid var(--bordo)}
+.detail-row:first-child{border-top:1px solid var(--bordo)}
+.detail-key{font-size:.76rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--grigio)}
+.detail-val{font-size:.89rem;color:var(--testo);font-weight:400;text-align:right}
+
+/* ── COMPETENZE ── */
+.skills-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-bottom:52px}
+.skill-card{background:var(--grafite);padding:32px 24px;position:relative;overflow:hidden;transition:.3s}
+.skill-card::before{content:'';position:absolute;bottom:0;left:0;height:2px;width:0;background:var(--oro);transition:.4s ease}
+.skill-card:hover::before{width:100%}
+.skill-card:hover{background:var(--carbone)}
+.skill-icon{font-size:1.6rem;margin-bottom:12px;display:block}
+.skill-card h3{font-family:'Cormorant Garamond',serif;font-size:1.18rem;font-weight:600;color:var(--bianco);margin-bottom:9px}
+.skill-card p{font-size:.86rem;color:var(--grigio);line-height:1.7}
+.skill-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:13px}
+.skill-bar-item{margin-bottom:18px}
+.skill-bar-header{display:flex;justify-content:space-between;margin-bottom:7px}
+.skill-bar-name{font-size:.83rem;font-weight:500;color:var(--testo)}
+.skill-bar-pct{font-size:.79rem;color:var(--oro);font-weight:600}
+.skill-bar-track{height:2px;background:var(--bordo);border-radius:2px}
+.skill-bar-fill{height:100%;background:linear-gradient(90deg,var(--oro),var(--oro-ch));border-radius:2px;transition:width 1.2s ease}
+
+/* ── SERVIZI ── */
+.servizi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:2px}
+.servizio-card{background:var(--grafite);padding:42px 34px;position:relative;overflow:hidden;transition:.3s}
+.servizio-card:hover{background:#1a1a20}
+.servizio-num{font-family:'Cormorant Garamond',serif;font-size:3.8rem;font-weight:700;color:rgba(201,151,59,.1);position:absolute;top:18px;right:26px;line-height:1;transition:.3s}
+.servizio-card:hover .servizio-num{color:rgba(201,151,59,.2)}
+.servizio-card h3{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:600;color:var(--bianco);margin-bottom:11px;position:relative}
+.servizio-card p{font-size:.89rem;color:var(--grigio);line-height:1.75;margin-bottom:16px}
+.servizio-list{list-style:none;display:flex;flex-direction:column;gap:5px}
+.servizio-list li{font-size:.82rem;color:var(--grigio-ch);display:flex;align-items:flex-start;gap:9px}
+.servizio-list li::before{content:'→';color:var(--oro);flex-shrink:0;margin-top:2px;font-size:.79rem}
+
+/* ── FORMAZIONE ── */
+.timeline-grid{display:grid;grid-template-columns:1fr 1fr;gap:72px}
+.timeline{position:relative;padding-left:30px}
+.timeline::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:1px;background:linear-gradient(to bottom,var(--oro),transparent)}
+.timeline-item{position:relative;margin-bottom:42px;padding-bottom:42px;border-bottom:1px solid var(--bordo)}
+.timeline-item:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.timeline-dot{position:absolute;left:-36px;top:6px;width:11px;height:11px;border-radius:50%;background:var(--nero);border:2px solid var(--oro)}
+.timeline-dot.filled{background:var(--oro)}
+.timeline-year{font-size:.71rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--oro);margin-bottom:7px}
+.timeline-item h3{font-family:'Cormorant Garamond',serif;font-size:1.22rem;font-weight:600;color:var(--bianco);margin-bottom:3px}
+.timeline-ente{font-size:.86rem;color:var(--grigio-ch);margin-bottom:9px;font-style:italic}
+.timeline-desc{font-size:.86rem;color:var(--grigio);line-height:1.7}
+
+/* ── CONTATTI ── */
+.contatti-grid{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}
+.contatti-items{display:flex;flex-direction:column;gap:14px}
+.contatto-item{display:flex;align-items:center;gap:15px;padding:18px 22px;background:var(--carbone);border:1px solid var(--bordo);border-radius:var(--radius);text-decoration:none;transition:.25s}
+.contatto-item:hover{border-color:var(--oro);transform:translateX(6px)}
+.contatto-icon{width:42px;height:42px;border-radius:50%;background:var(--oro-tr);border:1px solid rgba(201,151,59,.3);display:flex;align-items:center;justify-content:center;font-size:1.05rem;flex-shrink:0}
+.contatto-info strong{display:block;font-size:.76rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--grigio);margin-bottom:2px}
+.contatto-info span{font-size:.88rem;color:var(--testo)}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .hero-inner{grid-template-columns:1fr;gap:36px}
+  .hero-avatar{display:flex;justify-content:center}
+  .avatar-frame{width:190px;height:250px}
+  .hero-stats{grid-template-columns:repeat(2,1fr)}
+  .home-sections{grid-template-columns:repeat(2,1fr)}
+  .about-grid,.contatti-grid,.timeline-grid{grid-template-columns:1fr;gap:44px}
+  .skills-grid{grid-template-columns:1fr}
+  .servizi-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .nav-links{display:none;flex-direction:column;position:absolute;top:63px;left:0;right:0;background:var(--carbone);padding:14px 20px;gap:4px;border-bottom:1px solid var(--bordo);z-index:300}
+  .nav-links.open{display:flex}
+  .hamburger{display:flex}
+  .hero-stats{grid-template-columns:repeat(2,1fr)}
+  .home-sections{grid-template-columns:1fr}
+  .container{padding:0 18px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">Frenzy Web<span></span></div>
+  <ul class="nav-links" id="navLinks">
+    <li><button onclick="showPage('chi-sono')" id="nav-chi-sono">Chi sono</button></li>
+    <li><button onclick="showPage('competenze')" id="nav-competenze">Competenze</button></li>
+    <li><button onclick="showPage('servizi')" id="nav-servizi">Servizi</button></li>
+    <li><button onclick="showPage('formazione')" id="nav-formazione">Formazione</button></li>
+    <li><button onclick="showPage('contatti')" id="nav-contatti" class="nav-cta-btn">Contattami</button></li>
+  </ul>
+  <button class="hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ══════════════ HOME ══════════════ -->
+<div class="page active" id="page-home">
+  <div class="hero-wrap">
+    <div class="container" style="width:100%;position:relative;z-index:1">
+      <div class="hero-inner">
+        <div>
+          <div class="hero-sup">Servizi Offerti</div>
+          <h1><strong>Frenzy</strong><em>Web</em></h1>
+          <div class="hero-ruolo">Web Developer Full Stack · Social Media Manager e Digital Marketing </div>
+          <p class="hero-desc">Professionista multidisciplinare con competenze in sviluppo web, gestione dei social media e consulenza amministrativa. Operativa su tutta Italia, 100% online.</p>
+          <div class="hero-tags">
+            <span class="tag gold-tag">Web Developer</span>
+            <span class="tag gold-tag">Social Media Manager</span>
+            <span class="tag">Consulenza Digitale</span>
+          </div>
+          <div class="hero-btns">
+            <button class="btn-oro" onclick="showPage('servizi')">Scopri i servizi</button>
+            <button class="btn-out" onclick="showPage('contatti')">Contattami</button>
+          </div>
+        </div>
+        <div class="hero-avatar" style="display:flex;justify-content:center">
+          <div class="avatar-frame">
+            <div class="avatar-deco"></div>
+            <div class="avatar-initials">FW</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item"><div class="stat-num">3+</div><div class="stat-label">Specializzazioni</div></div>
+        <div class="stat-item"><div class="stat-num">100%</div><div class="stat-label">Operatività online</div></div>
+        <div class="stat-item"><div class="stat-num">24h</div><div class="stat-label">Risposta garantita</div></div>
+        <div class="stat-item"><div class="stat-num">ITA</div><div class="stat-label">Disponibile ovunque</div></div>
+      </div>
+      <div class="home-sections">
+        <div class="home-sec-card" onclick="showPage('chi-sono')">
+          <span class="sec-icon">👤</span>
+          <div class="sec-title">Chi sono</div>
+          <div class="sec-desc">Formazione, valori e approccio professionale</div>
+          <span class="sec-arrow">Scopri →</span>
+        </div>
+        <div class="home-sec-card" onclick="showPage('competenze')">
+          <span class="sec-icon">⚡</span>
+          <div class="sec-title">Competenze</div>
+          <div class="sec-desc">Tecnologie, strumenti e skill</div>
+          <span class="sec-arrow">Scopri →</span>
+        </div>
+        <div class="home-sec-card" onclick="showPage('servizi')">
+          <span class="sec-icon">🛠</span>
+          <div class="sec-title">Servizi</div>
+          <div class="sec-desc">Come posso aiutare te o la tua azienda</div>
+          <span class="sec-arrow">Scopri →</span>
+        </div>
+        <div class="home-sec-card" onclick="showPage('formazione')">
+          <span class="sec-icon">🎓</span>
+          <div class="sec-title">Formazione</div>
+          <div class="sec-desc">Titoli, certificazioni e percorso</div>
+          <span class="sec-arrow">Scopri →</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="page-footer"><p><strong>Frenzy Web</strong> · Web Developer · Social Media Manager e Digital Marketing · Consulenza Digitale - © 2026 Frenzy Web</p></div>
+</div>
+
+<!-- ══════════════ CHI SONO ══════════════ -->
+<div class="page" id="page-chi-sono">
+  <section style="background:var(--carbone);padding:56px 0 80px">
+    <div class="container">
+      <div class="breadcrumb"><button onclick="showPage('home')">Home</button><span>/</span><span>Chi sono</span></div>
+      <div class="section-header" style="margin-top:28px">
+        <div class="section-eyebrow">Chi sono</div>
+        <h2 class="section-title">Una professionalità <em>a tutto tondo</em></h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="about-grid">
+        <div class="about-text">
+          <p>Sono Mariafrancesca Lucerino,una professionista con una formazione multidisciplinare che unisce competenze tecniche, digitali e amministrativo-fiscali e sono la fondatrice di Frenzy Web. La mia capacità di muovermi con disinvoltura tra ambiti diversi mi permette di offrire ai clienti un supporto completo e integrato.</p>
+          <div class="about-highlight">"Ogni progetto è un'opportunità per creare qualcosa di concreto, funzionale e duraturo."</div>
+          <p>Ho conseguito una Laurea Magistrale in Scienze delle Pubbliche Amministrazioni e una certificazione come Web Developer Full Stack. Attualmente sto completando il tirocinio per l'abilitazione come Commercialista e Revisore dei Conti, arricchendo ulteriormente il mio profilo con una solida visione normativa e fiscale.</p>
+          <p>Lavoro in modalità completamente remota, con disponibilità su tutto il territorio italiano, come lavoratrice autonoma (Prestazione Occasionale o Partita IVA).</p>
+          <div style="margin-top:30px;display:flex;gap:12px;flex-wrap:wrap">
+            <button class="btn-oro" onclick="showPage('servizi')">Vedi i servizi</button>
+            <button class="btn-out" onclick="showPage('contatti')">Contattami</button>
+          </div>
+        </div>
+        <div>
+          <div class="detail-row"><span class="detail-key">Modalità lavoro</span><span class="detail-val">100% Remote</span></div>
+          <div class="detail-row"><span class="detail-key">Disponibilità</span><span class="detail-val">Freelance · Collaborazioni</span></div>
+          <div class="detail-row"><span class="detail-key">Email</span><span class="detail-val">franzyweb86@gmail.com</span></div>
+          <div class="detail-row"><span class="detail-key">Telefono</span><span class="detail-val">+39 3501260941</span></div>
+          <div class="detail-row"><span class="detail-key">LinkedIn</span><span class="detail-val">www.linkedin.com/in/frenzy-web</span></div>
+          <div class="detail-row"><span class="detail-key">Sito web</span><span class="detail-val">https://maryfrank86.github.io/mio-sito/</span></div>
+          <div class="detail-row"><span class="detail-key">Lingue</span><span class="detail-val">Italiano (madrelingua)</span></div>
+          <div class="detail-row"><span class="detail-key">Regime fiscale</span><span class="detail-val">Prest. Occasionale · P.IVA</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="page-footer"><p><strong>Frenzy Web</strong></p></div>
+</div>
+
+<!-- ══════════════ COMPETENZE ══════════════ -->
+<div class="page" id="page-competenze">
+  <section style="background:var(--nero);padding:56px 0 80px">
+    <div class="container">
+      <div class="breadcrumb"><button onclick="showPage('home')">Home</button><span>/</span><span>Competenze</span></div>
+      <div class="section-header" style="margin-top:28px">
+        <div class="section-eyebrow">Competenze</div>
+        <h2 class="section-title">Cosa so <em>fare</em></h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="skills-grid">
+        <div class="skill-card"><span class="skill-icon">💻</span><h3>Web Development Full Stack</h3><p>Sviluppo siti web professionali, landing page e interfacce responsive ottimizzate per tutti i dispositivi.</p><div class="skill-tags"><span class="tag">HTML5</span><span class="tag">CSS3</span><span class="tag">JavaScript</span><span class="tag">Responsive</span><span class="tag">SEO</span></div></div>
+        <div class="skill-card"><span class="skill-icon">📱</span><h3>Social Media Management e Digital Marketing </h3><p>Gestione professionale dei profili social aziendali, creazione contenuti, piano editoriale e analisi metriche.</p><div class="skill-tags"><span class="tag">Instagram</span><span class="tag">Facebook</span><span class="tag">TikTok</span><span class="tag">Canva</span><span class="tag">Meta Ads</span></div></div>
+        <div class="skill-card"><span class="skill-icon">🛒</span><h3>E-commerce</h3><p>Configurazione e gestione di negozi online su Shopify, integrazione corrieri, metodi di pagamento e TikTok Shop.</p><div class="skill-tags"><span class="tag">Shopify</span><span class="tag">TikTok Shop</span><span class="tag">Sendcloud</span><span class="tag">Pagamenti</span></div>     </div>
+        <div class="skill-card"><span class="skill-icon">🗂️</span><h3>Digitalizzazione</h3><p>Trasformazione digitale di archivi documentali, configurazione cloud e formazione del personale.</p><div class="skill-tags"><span class="tag">Google Drive</span><span class="tag">Office 365</span><span class="tag">SPID & PEC</span><span class="tag">Cloud</span></div></div>
+        <div class="skill-card"><span class="skill-icon">⚖️</span><h3>Consulenza Amministrativa</h3><p>Supporto per pratiche amministrative, bandi pubblici e ricerca finanziamenti europei e nazionali.</p><div class="skill-tags"><span class="tag">PA</span><span class="tag">Bandi UE</span><span class="tag">Normativa</span><span class="tag">Documentazione</span></div></div>
+        <div class="skill-card"><span class="skill-icon">📊</span><h3>Contabilità & Fiscale</h3><p>Tirocinio attivo presso studio commercialista. Conoscenza di IVA, fatturazione e normativa fiscale italiana.</p><div class="skill-tags"><span class="tag">IVA</span><span class="tag">Fatturazione</span><span class="tag">Revisione</span></div></div>
+      </div>
+      <div>
+        <h3 style="font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:400;color:var(--bianco);margin-bottom:26px">Soft skills <em style="color:var(--oro);font-style:italic">&</em> attitudini</h3>
+        <div class="skill-bar-item"><div class="skill-bar-header"><span class="skill-bar-name">Problem solving</span><span class="skill-bar-pct">95%</span></div><div class="skill-bar-track"><div class="skill-bar-fill" style="width:95%"></div></div></div>
+        <div class="skill-bar-item"><div class="skill-bar-header"><span class="skill-bar-name">Comunicazione professionale</span><span class="skill-bar-pct">90%</span></div><div class="skill-bar-track"><div class="skill-bar-fill" style="width:90%"></div></div></div>
+        <div class="skill-bar-item"><div class="skill-bar-header"><span class="skill-bar-name">Organizzazione e gestione del tempo</span><span class="skill-bar-pct">92%</span></div><div class="skill-bar-track"><div class="skill-bar-fill" style="width:92%"></div></div></div>
+        <div class="skill-bar-item"><div class="skill-bar-header"><span class="skill-bar-name">Apprendimento continuo</span><span class="skill-bar-pct">98%</span></div><div class="skill-bar-track"><div class="skill-bar-fill" style="width:98%"></div></div></div>
+        <div class="skill-bar-item"><div class="skill-bar-header"><span class="skill-bar-name">Precisione e attenzione al dettaglio</span><span class="skill-bar-pct">93%</span></div><div class="skill-bar-track"><div class="skill-bar-fill" style="width:93%"></div></div></div>
+      </div>
+    </div>
+  </section>
+  <div class="page-footer"><p><strong>Frenzy Web</strong></p></div>
+</div>
+
+<!-- ══════════════ SERVIZI ══════════════ -->
+<div class="page" id="page-servizi">
+  <section style="background:var(--carbone);padding:56px 0 80px">
+    <div class="container">
+      <div class="breadcrumb"><button onclick="showPage('home')">Home</button><span>/</span><span>Servizi</span></div>
+      <div class="section-header" style="margin-top:28px">
+        <div class="section-eyebrow">Servizi</div>
+        <h2 class="section-title">Come posso <em>aiutarti</em></h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="servizi-grid">
+        <div class="servizio-card"><div class="servizio-num">01</div><h3>Creazione Siti Web</h3><p>Siti web professionali, landing page e portfolio online ottimizzati per mobile e motori di ricerca.</p><ul class="servizio-list"><li>Siti vetrina e landing page da zero</li><li>Design responsive per tutti i dispositivi</li><li>Ottimizzazione SEO di base</li><li>Integrazione con social media</li><li>Pubblicazione su Netlify o altro hosting</li></ul></div>
+        <div class="servizio-card"><div class="servizio-num">02</div><h3>Social Media Management e Digital Marketing </h3><p>Gestione completa dei tuoi profili social: strategia, contenuti, community management e reportistica.</p><ul class="servizio-list"><li>Piano editoriale mensile</li><li>Creazione post, storie e Reels</li><li>Gestione commenti e messaggi</li><li>Analisi metriche e reportistica</li><li>Campagne pubblicitarie Meta Ads</li></ul></div>
+        <div class="servizio-card"><div class="servizio-num">03</div><h3>Digitalizzazione Documentale</h3><p>Trasforma il tuo archivio cartaceo in un sistema digitale organizzato, sicuro e conforme alla normativa.</p><ul class="servizio-list"><li>Scansione e archiviazione digitale</li><li>Organizzazione su Google Drive / OneDrive</li><li>Configurazione Google Workspace / Office 365</li><li>Supporto SPID, firma digitale e PEC</li><li>Formazione base al personale</li></ul></div>
+        <div class="servizio-card"><div class="servizio-num">04</div><h3>Consulenza Amministrativa</h3><p>Supporto operativo per pratiche burocratiche, ricerca bandi e gestione documentazione amministrativa.</p><ul class="servizio-list"><li>Ricerca bandi pubblici e finanziamenti UE</li><li>Supporto alla compilazione domande</li><li>Gestione pratiche SUAP</li><li>Navigazione portali PA</li><li>Redazione documenti amministrativi</li></ul></div>
+      </div>
+      <div style="margin-top:44px;text-align:center">
+        <p style="font-size:.94rem;color:var(--grigio);margin-bottom:18px">Vuoi un preventivo gratuito?</p>
+        <button class="btn-oro" onclick="showPage('contatti')">Contattami ora</button>
+      </div>
+    </div>
+  </section>
+  <div class="page-footer"><p><strong>Frenzy Web</strong></p></div>
+</div>
+
+<!-- ══════════════ FORMAZIONE ══════════════ -->
+<div class="page" id="page-formazione">
+  <section style="background:var(--nero);padding:56px 0 80px">
+    <div class="container">
+      <div class="breadcrumb"><button onclick="showPage('home')">Home</button><span>/</span><span>Formazione</span></div>
+      <div class="section-header" style="margin-top:28px">
+        <div class="section-eyebrow">Formazione & Titoli</div>
+        <h2 class="section-title">Il mio <em>percorso</em></h2>
+        <div class="section-line"></div>
+      </div>
+      <div class="timeline-grid">
+        <div class="timeline">
+          <div class="timeline-item"><div class="timeline-dot filled"></div><div class="timeline-year">In corso — 2024/2025</div><h3>Tirocinio Commercialista & Revisore dei Conti</h3><div class="timeline-ente">Studio professionale</div><p class="timeline-desc">Tirocinio abilitante per l'iscrizione all'Albo dei Dottori Commercialisti e degli Esperti Contabili e al Registro dei Revisori Legali.</p></div>
+          <div class="timeline-item"><div class="timeline-dot filled"></div><div class="timeline-year">2024</div><h3>Web Developer Full Stack</h3><div class="timeline-ente">Certificazione professionale</div><p class="timeline-desc">HTML5, CSS3, JavaScript, sviluppo responsive, pubblicazione siti, ottimizzazione SEO, GitHub e Netlify.</p></div>
+          <div class="timeline-item"><div class="timeline-dot filled"></div><div class="timeline-year">2023</div><h3>Laurea Magistrale LM-56</h3><div class="timeline-ente">Scienze delle Pubbliche Amministrazioni</div></div>
+        </div>
+        <div class="timeline">
+          <div class="timeline-item"><div class="timeline-dot filled"></div><div class="timeline-year">2024</div><h3>Marketing Digitale</h3><div class="timeline-ente">Attestato professionale</div><p class="timeline-desc">Social media marketing, content creation, Meta Ads, analisi delle metriche, strategie editoriali.</p></div>
+          <div class="timeline-item"><div class="timeline-dot filled"></div><div class="timeline-year">2023</div><h3>Informatica Avanzata</h3><div class="timeline-ente">Attestato professionale</div><p class="timeline-desc">Office 365, Google Workspace, gestione cloud, automazione processi, sicurezza informatica di base.</p></div>
+      </div>
+      </div>
+    </div>
+  </section>
+  <div class="page-footer"><p><strong>Frenzy Web</strong></p></div>
+</div>
+
+<!-- ══════════════ CONTATTI ══════════════ -->
+<div class="page" id="page-contatti">
+  <section style="background:var(--grafite);padding:56px 0 80px;position:relative">
+    <div style="position:absolute;top:64px;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--oro),transparent)"></div>
+    <div class="container">
+      <div class="breadcrumb"><button onclick="showPage('home')">Home</button><span>/</span><span>Contatti</span></div>
+      <div style="margin-top:28px" class="contatti-grid">
+        <div>
+          <div class="section-eyebrow">Contatti</div>
+          <h2 style="font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,4vw,3rem);font-weight:300;color:var(--bianco);line-height:1.2;margin-bottom:18px">Iniziamo a <em style="font-style:italic;color:var(--oro)">lavorare</em><br/>insieme</h2>
+          <p style="font-size:.94rem;color:var(--grigio);line-height:1.8;margin-bottom:28px">Hai un progetto in mente? Scrivimi — rispondo entro 24 ore. Possiamo fare una prima chiamata conoscitiva gratuita per capire come posso aiutarti.</p>
+          <a href="mailto:franzyweb86@gmail.com" class="btn-oro">✉ Scrivimi ora</a>
+        </div>
+        <div class="contatti-items">
+          <a href="mailto:franzyweb86@gmail.com" class="contatto-item"><div class="contatto-icon">✉️</div><div class="contatto-info"><strong>Email</strong><span>franzyweb86@gmail.com</span></div></a>
+          <a href="tel:+39 3501260941" class="contatto-item"><div class="contatto-icon">📱</div><div class="contatto-info"><strong>Telefono / WhatsApp</strong><span>+39 3501260941</span></div></a>
+          <a href="[linkedin-url]" target="_blank" class="contatto-item"><div class="contatto-icon">💼</div><div class="contatto-info"><strong>LinkedIn</strong><span>www.linkedin.com/in/frenzy-web</span></div></a>
+          <a href="[url-sito]" target="_blank" class="contatto-item"><div class="contatto-icon">🌐</div><div class="contatto-info"><strong>Sito Web — Frenzy Web</strong><span>https://maryfrank86.github.io/mio-sito/</span></div></a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="page-footer">
+    <p><strong>Mariafrancesca Lucerino</strong> · Web Developer Front-End · Social Media Manager e Digital Marketing Specialist · Consulenza Digitale</p>
+    <p style="margin-top:5px">Operativa su tutta Italia · Freelance</p>
+  </div>
+</div>
+
+<script>
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const t = document.getElementById('page-' + id);
+  if (t) { t.classList.add('active'); window.scrollTo({top:0,behavior:'smooth'}); }
+  document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('nav-active'));
+  const nb = document.getElementById('nav-' + id);
+  if (nb) nb.classList.add('nav-active');
+  document.getElementById('navLinks').classList.remove('open');
+}
+</script>
+</body>
+</html>
